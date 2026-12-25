@@ -10,16 +10,9 @@ from ..common.translators import DEFAULT_MODEL, DEFAULT_RETRIES, Translator, get
 from .styler import copy_paragraph_style, copy_run_style
 
 
-def _paragraph_text(para: Paragraph) -> str:
-    """Return the text of a paragraph, preferring the single run when possible."""
-    if len(para.runs) == 1:
-        return para.runs[0].text
-    return para.text
-
-
 def _translatable_texts(paragraphs: list[Paragraph]) -> list[str]:
     """Return the non-blank texts of the paragraphs, in order."""
-    return [text for text in map(_paragraph_text, paragraphs) if text.strip()]
+    return [text for text in (para.text for para in paragraphs) if text.strip()]
 
 
 def main(
@@ -111,7 +104,7 @@ def main(
     index = 0
     for para in paragraphs:
         if len(para.runs) == 1:
-            text = para.runs[0].text
+            text = para.text
             if text.strip():
                 text = translated[index]
                 index += 1

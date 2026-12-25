@@ -1,6 +1,9 @@
+from collections.abc import Callable
 from pathlib import Path
 
 from docx import Document
+from docx.document import Document as DocxDocument
+from docx.oxml import OxmlElement
 from pytest import MonkeyPatch
 
 from doculingo import word
@@ -14,10 +17,13 @@ def _invoke(
     *,
     input_texts: list[str] | None = None,
     paragraphs: list[list[str]] | None = None,
+    build: Callable[[DocxDocument], None] | None = None,
     **kwargs,
 ) -> tuple[Path, Path]:
     doc = Document()
-    if paragraphs is not None:
+    if build is not None:
+        build(doc)
+    elif paragraphs is not None:
         for runs in paragraphs:
             para = doc.add_paragraph()
             for run in runs:
@@ -144,3 +150,27 @@ def test_multi_run_paragraph_translated_as_whole_text(
     para = output_doc.paragraphs[0]
     assert para.text == "HELLO BOLD WORLD"
     assert len(para.runs) == 1
+
+
+def test_hyperlink_text_is_kept_next_to_a_single_run(
+    monkeypatch: MonkeyPatch, tmp_path: Path
+) -> None:
+    received: list[list[str]] = []
+
+    def fake_translate(items: list[str], ls: str, lt: str) -> list[str]:
+        received.append(list(items))
+        return [text.upper() for text in items]
+
+    def add_link(doc: DocxDocument) -> None:
+        para = doc.add_paragraph()
+        para.add_run("See ").italic = True
+        link = OxmlElement("w:hyperlink")
+        link.append(para.add_run("the manual")._r)
+        para._p.append(link)
+
+    _, output_file = _invoke(monkeypatch, tmp_path, lambda *a, **k: fake_translate, build=add_link)
+
+    assert received == [["See the manual"]]
+    para = Document(str(output_file)).paragraphs[0]
+    assert para.text == "SEE THE MANUAL"
+    assert para.runs[0].italic
