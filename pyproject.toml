@@ -24,7 +24,6 @@ requires-python = ">=3.12"
 
 dependencies = [
     "openai>=1.31.0",
-    "pydantic>=2.7.3",
     "typer>=0.12.5",
     "pydantic-settings>=2.3.0",
     "python-docx>=1.1.2",
@@ -64,7 +63,3 @@ line-length = 100
 [tool.mypy]
 python_version = "3.12"
 warn_unused_ignores = true
-
-[[tool.mypy.overrides]]
-module = "docx.*"
-ignore_missing_imports = true

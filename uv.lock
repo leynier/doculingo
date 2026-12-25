@@ -116,7 +116,6 @@ version = "0.2.0"
 source = { editable = "." }
 dependencies = [
     { name = "openai" },
-    { name = "pydantic" },
     { name = "pydantic-settings" },
     { name = "python-docx" },
     { name = "typer" },
@@ -132,7 +131,6 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "openai", specifier = ">=1.31.0" },
-    { name = "pydantic", specifier = ">=2.7.3" },
     { name = "pydantic-settings", specifier = ">=2.3.0" },
     { name = "python-docx", specifier = ">=1.1.2" },
     { name = "typer", specifier = ">=0.12.5" },
