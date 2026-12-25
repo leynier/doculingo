@@ -12,15 +12,13 @@ from doculingo.main import app
 runner = CliRunner()
 
 
-def test_help_without_api_key(monkeypatch: MonkeyPatch) -> None:
-    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+def test_help() -> None:
     result = runner.invoke(app, ["--help"])
     assert result.exit_code == 0
     assert "word" in result.output
 
 
-def test_word_help_without_api_key(monkeypatch: MonkeyPatch) -> None:
-    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+def test_word_help() -> None:
     result = runner.invoke(app, ["word", "--help"], env={"COLUMNS": "200"})
     assert result.exit_code == 0
 

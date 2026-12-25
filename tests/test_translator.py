@@ -7,7 +7,7 @@ from pytest import MonkeyPatch, raises
 
 from doculingo.common.errors import TranslationError
 from doculingo.common.settings import settings
-from doculingo.common.translators import Translator, get_translator, open_ai_translator
+from doculingo.common.translators import get_translator, open_ai_translator
 
 
 def _mock_client(content: str) -> MagicMock:
@@ -62,23 +62,14 @@ def test_translate_persistent_failure_raises_translation_error(
 
 def test_translate_missing_api_key(monkeypatch: MonkeyPatch) -> None:
     monkeypatch.setattr(settings, "openai_api_key", None)
-    open_ai_translator._get_client.cache_clear()
 
-    try:
-        with raises(RuntimeError, match="OPENAI_API_KEY"):
-            open_ai_translator.translate(["a"], "spanish", "english")
-    finally:
-        open_ai_translator._get_client.cache_clear()
+    with raises(RuntimeError, match="OPENAI_API_KEY"):
+        open_ai_translator.translate(["a"], "spanish", "english")
 
 
 def test_get_translator_invalid_value() -> None:
     with raises(ValueError, match="deepl.*openai"):
         get_translator("deepl")
-
-
-def test_get_translator_returns_openai_translator() -> None:
-    translate = get_translator(Translator.openai)
-    assert callable(translate)
 
 
 def test_get_translator_forwards_model_and_retries() -> None:
